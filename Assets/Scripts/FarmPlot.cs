@@ -250,7 +250,7 @@ namespace MoonlitHomestead
             }
         }
 
-        private void RestorePlotState()
+        internal void RestorePlotState()
         {
             if (LoopBreakerManager.Instance == null) return;
 

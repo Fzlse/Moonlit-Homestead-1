@@ -50,7 +50,7 @@ namespace MoonlitHomestead
             }
         }
 
-        private static void ApplyPlayerAndCameraPosition(Vector3 spawnPos)
+        internal static void ApplyPlayerAndCameraPosition(Vector3 spawnPos)
         {
             PlayerController2D player = PlayerController2D.Instance ?? Object.FindAnyObjectByType<PlayerController2D>();
             if (player != null)

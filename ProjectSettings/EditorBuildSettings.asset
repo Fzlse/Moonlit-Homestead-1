@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 96e19c0944537944597dbc6abefaa661
+  - enabled: 1
     path: Assets/Scenes/Kebun.unity
     guid: d3269d7cfe1d7724383117dfab7202f7
   - enabled: 1

@@ -120,13 +120,13 @@ namespace MoonlitHomestead.Editor
                 font
             );
 
-            // 5. Child Button 2: QuitBtn ("Keluar Game")
+            // 5. Child Button 2: QuitBtn ("Menu Utama")
             Button quitBtn = GetOrCreateButton(
                 overlayGO,
                 "QuitBtn",
                 new Vector2(0f, -135f),
                 new Vector2(220f, 44f),
-                "Keluar Game",
+                "Menu Utama",
                 new Color32(203, 213, 225, 255),
                 font
             );

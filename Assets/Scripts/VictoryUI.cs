@@ -201,7 +201,7 @@ namespace MoonlitHomestead
             PlayerController2D player = PlayerController2D.Instance ?? Object.FindAnyObjectByType<PlayerController2D>();
             if (player != null)
             {
-                player.LockMovement(0f);
+                player.UnlockMovement();
                 player.transform.position = new Vector3(-4.5f, 0f, 0f);
             }
 
@@ -212,12 +212,7 @@ namespace MoonlitHomestead
 
         public void OnQuitClicked()
         {
-            Debug.Log("[VictoryUI] Keluar dari game...");
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
+            GameSession.ReturnToMenu();
         }
 
         [ContextMenu("Debug: Test Victory Screen")]

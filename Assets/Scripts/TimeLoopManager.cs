@@ -106,6 +106,16 @@ namespace MoonlitHomestead
             if (isRewinding || isLoopFrozen) return;
 
             elapsedTime += Time.deltaTime;
+            UpdateClock();
+
+            if (elapsedTime >= dayDurationSeconds)
+            {
+                TriggerTimeLoop();
+            }
+        }
+
+        private void UpdateClock()
+        {
             CurrentTimeRatio = Mathf.Clamp01(elapsedTime / dayDurationSeconds);
 
             float totalHoursSpan = endHour - startHour;
@@ -114,11 +124,13 @@ namespace MoonlitHomestead
             CurrentMinute = Mathf.Floor((rawHour - CurrentHour) * 60f);
 
             OnTimeUpdated?.Invoke(CurrentHour, CurrentMinute);
+        }
 
-            if (elapsedTime >= dayDurationSeconds)
-            {
-                TriggerTimeLoop();
-            }
+        internal void RestoreProgress(int loop, float timeRatio)
+        {
+            currentLoop = loop;
+            elapsedTime = Mathf.Clamp01(timeRatio) * dayDurationSeconds;
+            UpdateClock();
         }
 
         [ContextMenu("Debug: Skip to Next Loop")]

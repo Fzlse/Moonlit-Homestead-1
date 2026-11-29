@@ -267,10 +267,6 @@ namespace MoonlitHomestead
                     TriggerWaterAction();
                 }
             }
-            else if (selectedItem == ItemType.Hoe)
-            {
-                TriggerHoeAction();
-            }
         }
 
         private void UpdateInteractionPrompt()

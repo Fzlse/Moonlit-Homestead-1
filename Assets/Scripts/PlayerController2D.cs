@@ -47,6 +47,11 @@ namespace MoonlitHomestead
             }
         }
 
+        public void UnlockMovement()
+        {
+            movementLockTimer = 0f;
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

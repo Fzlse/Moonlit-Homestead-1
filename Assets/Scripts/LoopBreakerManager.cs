@@ -15,8 +15,7 @@ namespace MoonlitHomestead
         public const int RitualStartHour = 23;
         public static string RitualStartTime => $"{RitualStartHour:00}:00";
 
-        private readonly Dictionary<string, (PlotState state, int loop)> plots =
-            new Dictionary<string, (PlotState state, int loop)>();
+        private readonly Dictionary<string, PlotProgress> plots = new Dictionary<string, PlotProgress>();
 
         private static int CurrentLoop => TimeLoopManager.Instance != null ? TimeLoopManager.Instance.CurrentLoopIndex : 0;
 
@@ -55,7 +54,19 @@ namespace MoonlitHomestead
 
         public void SavePlotState(string plotKey, PlotState state)
         {
-            plots[plotKey] = (state, CurrentLoop);
+            plots[plotKey] = new PlotProgress { key = plotKey, state = state, loop = CurrentLoop };
+        }
+
+        internal List<PlotProgress> CapturePlots() => new List<PlotProgress>(plots.Values);
+
+        internal void RestoreProgress(bool crystal, List<PlotProgress> savedPlots)
+        {
+            ResetState();
+            hasCrystal = crystal;
+            foreach (PlotProgress plot in savedPlots)
+            {
+                plots[plot.key] = plot;
+            }
         }
 
         public PlotState ReadPlotState(string plotKey, PlotState initialState)
@@ -69,7 +80,7 @@ namespace MoonlitHomestead
             return StateAtCurrentLoop(plot);
         }
 
-        private static PlotState StateAtCurrentLoop((PlotState state, int loop) plot)
+        private static PlotState StateAtCurrentLoop(PlotProgress plot)
         {
             return plot.state == PlotState.Planted && CurrentLoop > plot.loop ? PlotState.Mutated : plot.state;
         }
