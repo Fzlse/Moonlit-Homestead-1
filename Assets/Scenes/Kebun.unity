@@ -779,7 +779,7 @@ Transform:
   m_GameObject: {fileID: 139110763}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.4, y: -0.138, z: -1}
+  m_LocalPosition: {x: -7.66, y: -0.138, z: -1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1450,8 +1450,8 @@ RectTransform:
   - {fileID: 33615147}
   - {fileID: 388337502}
   - {fileID: 1072114249}
-  - {fileID: 2112904131}
   - {fileID: 8303715}
+  - {fileID: 2112904131}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1493,7 +1493,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -101}
+  m_AnchoredPosition: {x: 0, y: -70}
   m_SizeDelta: {x: 900, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &355673760
@@ -1620,7 +1620,7 @@ Transform:
   m_GameObject: {fileID: 370106638}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.5, y: 0, z: 0}
+  m_LocalPosition: {x: -1.5, y: -0.33, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2312,8 +2312,8 @@ MonoBehaviour:
   target: {fileID: 139110769}
   offset: {x: 0, y: 0.7, z: -10}
   smoothTime: 0.15
-  worldMinX: -9
-  worldMaxX: 9
+  worldMinX: -9.2
+  worldMaxX: 9.08
   worldMinY: -2.2
   worldMaxY: 4.5
   clampCamera: 1
@@ -2790,7 +2790,7 @@ Transform:
   m_GameObject: {fileID: 810917273}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 9.84, y: 2.5, z: 0}
+  m_LocalPosition: {x: 14.2, y: 2.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4560,7 +4560,7 @@ Transform:
   m_GameObject: {fileID: 1243836732}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.59, y: 1.84, z: 0}
+  m_LocalPosition: {x: 8.03, y: 0.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4579,7 +4579,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   targetSceneName: AltarJam
-  spawnPositionInTargetScene: {x: -4.37, y: 0, z: 0}
+  spawnPositionInTargetScene: {x: -8, y: 0, z: 0}
   portalLabel: Menuju Reruntuhan Altar
   allowWalkThrough: 0
   walkThroughDirection: {x: 1, y: 0}
@@ -4988,7 +4988,7 @@ Transform:
   m_GameObject: {fileID: 1431895236}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3, y: 0, z: 0}
+  m_LocalPosition: {x: -3, y: -0.33, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5795,7 +5795,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1829472910384756b19283746501928, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  actionName: Ambil Air
+  actionName: Isi Teko
   hotkeyText: E
   promptOffset: {x: 0, y: 1.2, z: 0}
   fillSuccessMessage: Teko terisi air rembulan anomali yang berpendar dingin.
@@ -5833,7 +5833,7 @@ BoxCollider2D:
   m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: -1.0127884, y: 1.6486398}
+  m_Offset: {x: -0.9642923, y: 1}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -5844,7 +5844,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1.8406847, y: 3.2972796}
+  m_Size: {x: 1.7244878, y: 2}
   m_EdgeRadius: 0
 --- !u!212 &1698403149
 SpriteRenderer:
@@ -6897,7 +6897,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: -0.79}
+  m_Offset: {x: 0, y: -0.9202162}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -6908,7 +6908,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 28, y: 1}
+  m_Size: {x: 28, y: 1.1595676}
   m_EdgeRadius: 0
 --- !u!1 &1862801996
 GameObject:
@@ -7095,7 +7095,7 @@ Transform:
   m_GameObject: {fileID: 1888249683}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -9.74, y: 2.5, z: 0}
+  m_LocalPosition: {x: -9, y: 2.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7598,7 +7598,7 @@ Transform:
   m_GameObject: {fileID: 2014978459}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.35, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7830,7 +7830,7 @@ Transform:
   m_GameObject: {fileID: 2087131405}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.5, y: 0, z: 0}
+  m_LocalPosition: {x: -4.5, y: -0.33, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8017,7 +8017,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 71}
+  m_AnchoredPosition: {x: 0, y: 40}
   m_SizeDelta: {x: 800, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2106161018

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MoonlitHomestead
@@ -11,8 +12,25 @@ namespace MoonlitHomestead
         [SerializeField] private bool hasCrystal = false;
         [SerializeField] private bool isLoopBroken = false;
 
+        public const int RitualStartHour = 23;
+        public static string RitualStartTime => $"{RitualStartHour:00}:00";
+
+        private readonly Dictionary<string, (PlotState state, int loop)> plots =
+            new Dictionary<string, (PlotState state, int loop)>();
+
+        private static int CurrentLoop => TimeLoopManager.Instance != null ? TimeLoopManager.Instance.CurrentLoopIndex : 0;
+
         public bool HasCrystal => hasCrystal;
         public bool IsLoopBroken => isLoopBroken;
+        public bool IsRitualTime
+        {
+            get
+            {
+                TimeLoopManager clock = TimeLoopManager.Instance;
+                return clock != null && !clock.IsRewinding && !clock.IsLoopFrozen
+                    && clock.CurrentHour >= RitualStartHour && clock.CurrentHour < 24f;
+            }
+        }
 
         public event Action OnCrystalHarvested;
         public event Action OnLoopBroken;
@@ -32,6 +50,66 @@ namespace MoonlitHomestead
         {
             hasCrystal = false;
             isLoopBroken = false;
+            plots.Clear();
+        }
+
+        public void SavePlotState(string plotKey, PlotState state)
+        {
+            plots[plotKey] = (state, CurrentLoop);
+        }
+
+        public PlotState ReadPlotState(string plotKey, PlotState initialState)
+        {
+            if (!plots.TryGetValue(plotKey, out var plot))
+            {
+                SavePlotState(plotKey, initialState);
+                return initialState;
+            }
+
+            return StateAtCurrentLoop(plot);
+        }
+
+        private static PlotState StateAtCurrentLoop((PlotState state, int loop) plot)
+        {
+            return plot.state == PlotState.Planted && CurrentLoop > plot.loop ? PlotState.Mutated : plot.state;
+        }
+
+        public string GetJournalHint()
+        {
+            if (isLoopBroken) return "Jarum akhirnya melewati tengah malam. Fajar pertama telah tiba.";
+            if (hasCrystal) return "Kristal berdenyut seirama dengan jam tua di reruntuhan. Coba periksa altar.";
+
+            PlotState latestState = PlotState.Untilled;
+            bool missedMutatedCrop = false;
+            foreach (var plot in plots.Values)
+            {
+                PlotState state = StateAtCurrentLoop(plot);
+                if (state > latestState) latestState = state;
+                if (plot.state == PlotState.Planted && CurrentLoop > plot.loop + 1)
+                {
+                    missedMutatedCrop = true;
+                }
+            }
+
+            switch (latestState)
+            {
+                case PlotState.Resonated:
+                    return "Kristal sudah muncul di bunga. Pilih cangkul untuk memanennya.";
+                case PlotState.Mutated:
+                    if (InventoryHotbar.Instance != null && InventoryHotbar.Instance.HasMoonwater)
+                    {
+                        return "Air di teko berpendar seperti urat daun tunas ungu. Coba siram tunas itu.";
+                    }
+                    return missedMutatedCrop
+                        ? "Isi teko di sumur, lalu siram tunas ungu dengan air rembulan."
+                        : "Tunasnya berubah ungu. Aku pernah melihat kilau serupa di dasar sumur.";
+                case PlotState.Planted:
+                    return "Setiap tengah malam, jam kembali ke senja. Tapi akar bibit ini terus tumbuh.";
+                case PlotState.Tilled:
+                    return "Tanah gembur siap ditanami. Pilih bibit, lalu tekan E di dekat petak.";
+                default:
+                    return "Coba gemburkan satu petak. Pilih cangkul, lalu tekan E di dekatnya.";
+            }
         }
 
         public void ObtainCrystal()
@@ -43,51 +121,22 @@ namespace MoonlitHomestead
 
             if (GameHUD.Instance != null)
             {
-                GameHUD.Instance.ShowMessage("Kamu memanen kristal resonansi anomali! Gunakan pada jam saku di ambang tengah malam (23:55+).");
+                GameHUD.Instance.ShowMessage("Kristal ini berdenyut seirama dengan jam tua di reruntuhan.");
             }
         }
 
-        public bool TryBreakLoop(float currentHour, float currentMinute)
+        public bool TryBreakLoop()
         {
-            if (isLoopBroken) return false;
-
-            if (!hasCrystal)
-            {
-                if (GameHUD.Instance != null)
-                {
-                    GameHUD.Instance.ShowMessage("Jarum jam saku macet membeku di 00:00... Kamu butuh kristal resonansi.");
-                }
-                return false;
-            }
-
-            // Syarat waktu: Cukup masuk jam 23:00 ke atas (window 1 jam game yang nyaman)
-            bool isNearMidnight = (currentHour >= 23);
-
-            if (isNearMidnight)
-            {
-                BreakLoopSuccess();
-                return true;
-            }
-            else
-            {
-                if (GameHUD.Instance != null)
-                {
-                    GameHUD.Instance.ShowMessage($"Jarum belum merespons ({currentHour:00}:{currentMinute:00}). Tunggu hingga waktu mendekati 00:00!");
-                }
-                return false;
-            }
-        }
-
-        private void BreakLoopSuccess()
-        {
+            if (isLoopBroken || !hasCrystal || !IsRitualTime) return false;
             isLoopBroken = true;
             Debug.Log("[LoopBreakerManager] LOOP TERPECAHKAN! Jarum jam bergerak melewati 00:00!");
             OnLoopBroken?.Invoke();
 
             if (GameHUD.Instance != null)
             {
-                GameHUD.Instance.ShowMessage("KLIK! Jam saku berdetik ke 00:01... Kabut malam memudar. FAJAR PERTAMA TIBA!");
+                GameHUD.Instance.ShowMessage("Klik! Jarum altar bergerak melewati tengah malam. Fajar pertama tiba.");
             }
+            return true;
         }
     }
 }

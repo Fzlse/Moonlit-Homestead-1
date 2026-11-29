@@ -44,8 +44,10 @@ namespace MoonlitHomestead
         [SerializeField] private int selectedIndex = 0;
 
         public event Action<int, InventoryItem> OnItemSelected;
+        public event Action<bool> OnMoonwaterChanged;
 
         public int SelectedIndex => selectedIndex;
+        public bool HasMoonwater { get; private set; }
         public InventoryItem[] Items => items;
         public InventoryItem CurrentItem => (items != null && selectedIndex >= 0 && selectedIndex < items.Length) ? items[selectedIndex] : null;
 
@@ -124,6 +126,14 @@ namespace MoonlitHomestead
             selectedIndex = index;
             OnItemSelected?.Invoke(selectedIndex, CurrentItem);
             Debug.Log($"[Inventory] Selected Slot {selectedIndex + 1}: {CurrentItem?.displayName ?? "Empty"}");
+        }
+
+        public void SetMoonwater(bool hasMoonwater)
+        {
+            if (HasMoonwater == hasMoonwater) return;
+
+            HasMoonwater = hasMoonwater;
+            OnMoonwaterChanged?.Invoke(HasMoonwater);
         }
     }
 }

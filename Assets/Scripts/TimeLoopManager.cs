@@ -30,6 +30,7 @@ namespace MoonlitHomestead
         public float CurrentMinute { get; private set; }
         public int CurrentLoopIndex => currentLoop;
         public bool IsLoopFrozen => isLoopFrozen;
+        public bool IsRewinding => isRewinding;
 
         private float elapsedTime = 0f;
         private bool isRewinding = false;
@@ -170,7 +171,7 @@ namespace MoonlitHomestead
         {
             isLoopFrozen = false;
             isRewinding = false;
-            currentLoop = 1;
+            currentLoop = 0;
             ResetDayTimer();
         }
     }

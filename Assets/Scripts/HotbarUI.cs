@@ -27,12 +27,14 @@ namespace MoonlitHomestead
             InitializeSlots();
             BindEvents();
             SyncSelectionWithInventory();
+            SyncMoonwaterWithInventory();
         }
 
         private void OnEnable()
         {
             BindEvents();
             SyncSelectionWithInventory();
+            SyncMoonwaterWithInventory();
         }
 
         private void OnDisable()
@@ -88,6 +90,8 @@ namespace MoonlitHomestead
             {
                 InventoryHotbar.Instance.OnItemSelected -= HandleItemSelected;
                 InventoryHotbar.Instance.OnItemSelected += HandleItemSelected;
+                InventoryHotbar.Instance.OnMoonwaterChanged -= HandleMoonwaterChanged;
+                InventoryHotbar.Instance.OnMoonwaterChanged += HandleMoonwaterChanged;
             }
         }
 
@@ -96,6 +100,27 @@ namespace MoonlitHomestead
             if (InventoryHotbar.Instance != null)
             {
                 InventoryHotbar.Instance.OnItemSelected -= HandleItemSelected;
+                InventoryHotbar.Instance.OnMoonwaterChanged -= HandleMoonwaterChanged;
+            }
+        }
+
+        private void SyncMoonwaterWithInventory()
+        {
+            if (InventoryHotbar.Instance != null)
+            {
+                HandleMoonwaterChanged(InventoryHotbar.Instance.HasMoonwater);
+            }
+        }
+
+        private void HandleMoonwaterChanged(bool hasMoonwater)
+        {
+            InventoryItem[] items = InventoryHotbar.Instance.Items;
+            for (int i = 0; i < slots.Count && i < items.Length; i++)
+            {
+                if (items[i]?.Type == ItemType.WateringCan && slots[i] != null)
+                {
+                    slots[i].SetMoonwater(hasMoonwater);
+                }
             }
         }
 
@@ -127,6 +152,7 @@ namespace MoonlitHomestead
             if (slotIndex >= 0 && slotIndex < slots.Count && slots[slotIndex] != null)
             {
                 slots[slotIndex].UpdateItem(item);
+                if (item?.Type == ItemType.WateringCan) SyncMoonwaterWithInventory();
             }
         }
     }

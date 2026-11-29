@@ -181,11 +181,21 @@ namespace MoonlitHomestead
             if (TimeLoopManager.Instance != null)
             {
                 TimeLoopManager.Instance.ResetToDawn();
+                if (GameHUD.Instance != null)
+                {
+                    GameHUD.Instance.UpdateLoopDisplay(TimeLoopManager.Instance.CurrentLoopIndex);
+                }
             }
 
             if (RealityStabilitySystem.Instance != null)
             {
                 RealityStabilitySystem.Instance.RestoreStability(100f);
+            }
+
+            if (InventoryHotbar.Instance != null)
+            {
+                InventoryHotbar.Instance.SetMoonwater(false);
+                InventoryHotbar.Instance.SelectItem(0);
             }
 
             PlayerController2D player = PlayerController2D.Instance ?? Object.FindAnyObjectByType<PlayerController2D>();

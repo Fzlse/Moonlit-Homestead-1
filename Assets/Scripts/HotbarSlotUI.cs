@@ -13,6 +13,8 @@ namespace MoonlitHomestead
         [SerializeField] private Image itemIconImage;
         [SerializeField] private TMP_Text keybindText;
 
+        private TMP_Text moonwaterLabel;
+
         public int SlotIndex { get; private set; } = -1;
 
         /// <summary>
@@ -47,6 +49,11 @@ namespace MoonlitHomestead
         /// </summary>
         public void UpdateItem(InventoryItem item)
         {
+            if (moonwaterLabel != null && item?.Type != ItemType.WateringCan)
+            {
+                moonwaterLabel.gameObject.SetActive(false);
+            }
+
             if (itemIconImage == null) return;
 
             if (item != null && item.icon != null)
@@ -59,6 +66,33 @@ namespace MoonlitHomestead
                 itemIconImage.sprite = null;
                 itemIconImage.gameObject.SetActive(false);
             }
+        }
+
+        public void SetMoonwater(bool hasMoonwater)
+        {
+            if (moonwaterLabel == null)
+            {
+                GameObject label = new GameObject("Status Air", typeof(TextMeshProUGUI));
+                label.layer = gameObject.layer;
+                label.transform.SetParent(transform, false);
+                moonwaterLabel = label.GetComponent<TextMeshProUGUI>();
+                if (keybindText != null) moonwaterLabel.font = keybindText.font;
+                moonwaterLabel.alignment = TextAlignmentOptions.Center;
+                moonwaterLabel.fontSize = 16f;
+                moonwaterLabel.enableWordWrapping = false;
+                moonwaterLabel.raycastTarget = false;
+
+                RectTransform labelRect = moonwaterLabel.rectTransform;
+                labelRect.anchorMin = new Vector2(0f, 0f);
+                labelRect.anchorMax = new Vector2(1f, 0f);
+                labelRect.pivot = new Vector2(0.5f, 1f);
+                labelRect.anchoredPosition = new Vector2(0f, -2f);
+                labelRect.sizeDelta = new Vector2(0f, 22f);
+            }
+
+            moonwaterLabel.gameObject.SetActive(true);
+            moonwaterLabel.text = hasMoonwater ? "Terisi" : "Kosong";
+            moonwaterLabel.color = hasMoonwater ? new Color(0.62f, 1f, 0.94f) : Color.white;
         }
 
         /// <summary>

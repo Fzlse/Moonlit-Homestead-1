@@ -67,6 +67,7 @@ namespace MoonlitHomestead
             if (InventoryHotbar.Instance != null)
             {
                 HandleItemSelected(InventoryHotbar.Instance.SelectedIndex, InventoryHotbar.Instance.CurrentItem);
+                ShowMessage("Butuh petunjuk? Pilih jurnal, lalu tekan F.");
             }
         }
 
@@ -222,7 +223,7 @@ namespace MoonlitHomestead
         private void HandleLoopReset(int loopIndex)
         {
             UpdateLoopDisplay(loopIndex);
-            ShowMessage($"Reality rewinds... The soil remembers loop {loopIndex}.");
+            ShowMessage("Jam kembali ke senja. Tanah tetap mengingat.");
         }
 
         private void HandleStabilityChanged(float current, float max)

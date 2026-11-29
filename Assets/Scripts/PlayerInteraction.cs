@@ -83,26 +83,22 @@ namespace MoonlitHomestead
 
         private void UseActiveItemDirectly()
         {
-            if (InventoryHotbar.Instance == null || InventoryHotbar.Instance.CurrentItem == null) return;
+            InventoryItem item = InventoryHotbar.Instance != null ? InventoryHotbar.Instance.CurrentItem : null;
+            if (item == null || GameHUD.Instance == null) return;
 
-            ItemType itemType = InventoryHotbar.Instance.CurrentItem.Type;
-
-            if (itemType == ItemType.Watch)
+            LoopBreakerManager loopBreaker = LoopBreakerManager.Instance;
+            if (item.Type == ItemType.Watch && TimeLoopManager.Instance != null)
             {
-                if (TimeLoopManager.Instance != null && LoopBreakerManager.Instance != null)
-                {
-                    LoopBreakerManager.Instance.TryBreakLoop(
-                        TimeLoopManager.Instance.CurrentHour,
-                        TimeLoopManager.Instance.CurrentMinute
-                    );
-                }
+                TimeLoopManager clock = TimeLoopManager.Instance;
+                string time = $"{clock.CurrentHour:00}:{clock.CurrentMinute:00}";
+                string message = loopBreaker != null && loopBreaker.IsRitualTime
+                    ? "Detaknya menguat. Altar siap menerima kristal."
+                    : $"Jarum altar mulai bergerak pukul {LoopBreakerManager.RitualStartTime}.";
+                GameHUD.Instance.ShowMessage($"Jam saku {time}. {message}");
             }
-            else if (itemType == ItemType.Journal)
+            else if (item.Type == ItemType.Journal && loopBreaker != null)
             {
-                if (GameHUD.Instance != null)
-                {
-                    GameHUD.Instance.ShowMessage("Catatan Pengamat: 'Tanam bibit -> biarkan bermutasi di loop baru -> siram dengan kaleng seng -> panen kristal -> pasang di jam saku saat 23:55.'");
-                }
+                GameHUD.Instance.ShowMessage("Jurnal Elian · " + loopBreaker.GetJournalHint());
             }
         }
 
@@ -266,23 +262,14 @@ namespace MoonlitHomestead
             }
             else if (well != null)
             {
-                if (selectedItem == ItemType.WateringCan)
+                if (well.Interact(selectedItem))
                 {
                     TriggerWaterAction();
                 }
-                well.Interact(selectedItem);
             }
-            else
+            else if (selectedItem == ItemType.Hoe)
             {
-                if (selectedItem == ItemType.Hoe)
-                {
-                    TriggerHoeAction();
-                }
-                else
-                {
-                    // Jika tidak ada ladang di depan, dan memegang jam saku atau jurnal, gunakan item tersebut
-                    UseActiveItemDirectly();
-                }
+                TriggerHoeAction();
             }
         }
 
@@ -296,10 +283,13 @@ namespace MoonlitHomestead
 
             FarmPlot targetPlot = GetBestInteractablePlot(out _, out float plotDist);
             AncientWell targetWell = GetBestInteractableWell(out _, out float wellDist);
+            InventoryHotbar inventory = InventoryHotbar.Instance;
+            ItemType selectedItem = inventory != null ? inventory.CurrentItem?.Type ?? ItemType.None : ItemType.None;
+            bool hasMoonwater = inventory != null && inventory.HasMoonwater;
 
             if (targetPlot != null && (targetWell == null || plotDist <= wellDist))
             {
-                (Sprite icon, string actionName) = GetPlotPromptData(targetPlot.CurrentState);
+                (Sprite icon, string actionName) = GetPlotPromptData(targetPlot.CurrentState, selectedItem, hasMoonwater);
                 Vector3 promptPos = (positionMode == PromptPositionMode.AbovePlayerHead)
                     ? transform.position + playerHeadOffset
                     : targetPlot.transform.position + targetOffset;
@@ -312,7 +302,9 @@ namespace MoonlitHomestead
                     ? transform.position + playerHeadOffset
                     : targetWell.transform.position + targetWell.PromptOffset;
 
-                interactionPrompt.Show(promptPos, iconWater, targetWell.ActionName, targetWell.HotkeyText, this);
+                string actionName = selectedItem != ItemType.WateringCan ? "Periksa Sumur"
+                    : hasMoonwater ? "Teko Terisi" : targetWell.ActionName;
+                interactionPrompt.Show(promptPos, iconWater, actionName, targetWell.HotkeyText, this);
             }
             else
             {
@@ -320,20 +312,22 @@ namespace MoonlitHomestead
             }
         }
 
-        private (Sprite icon, string actionName) GetPlotPromptData(PlotState state)
+        private (Sprite icon, string actionName) GetPlotPromptData(PlotState state, ItemType selectedItem, bool hasMoonwater)
         {
             switch (state)
             {
                 case PlotState.Untilled:
-                    return (iconTill, "Cangkul");
+                    return (iconTill, selectedItem == ItemType.Hoe ? "Cangkul" : "Pilih Cangkul");
                 case PlotState.Tilled:
-                    return (iconPlant, "Tanam");
+                    return (iconPlant, selectedItem == ItemType.Seed ? "Tanam Bibit" : "Pilih Bibit");
                 case PlotState.Planted:
-                    return (iconWater, "Siram");
+                    return (iconInspect, "Periksa Tunas");
                 case PlotState.Mutated:
-                    return (iconWater, "Stabilkan");
+                    if (selectedItem != ItemType.WateringCan) return (iconInspect, "Periksa Tunas");
+                    return (iconWater, hasMoonwater ? "Siram Tunas" : "Teko Kosong");
                 case PlotState.Resonated:
-                    return (iconHarvest, "Panen");
+                    bool canHarvest = selectedItem == ItemType.Hoe || selectedItem == ItemType.None;
+                    return (iconHarvest, canHarvest ? "Panen Kristal" : "Pilih Cangkul");
                 default:
                     return (iconInspect, "Periksa");
             }

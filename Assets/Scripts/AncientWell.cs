@@ -6,7 +6,7 @@ namespace MoonlitHomestead
     public class AncientWell : MonoBehaviour
     {
         [Header("Prompt Settings")]
-        [SerializeField] private string actionName = "Ambil Air";
+        [SerializeField] private string actionName = "Isi Teko";
         [SerializeField] private string hotkeyText = "E";
         [SerializeField] private Vector3 promptOffset = new Vector3(0f, 1.2f, 0f);
 
@@ -20,24 +20,33 @@ namespace MoonlitHomestead
         public string HotkeyText => hotkeyText;
         public Vector3 PromptOffset => promptOffset;
 
-        public void Interact(ItemType heldItem)
+        public bool Interact(ItemType heldItem)
         {
-            if (heldItem == ItemType.WateringCan)
+            InventoryHotbar inventory = InventoryHotbar.Instance;
+            if (heldItem != ItemType.WateringCan || inventory == null)
             {
                 if (GameHUD.Instance != null)
                 {
-                    GameHUD.Instance.ShowMessage(fillSuccessMessage);
+                    GameHUD.Instance.ShowMessage(needCanMessage + " Kilau airnya menyerupai urat daun tunas ungu.");
                 }
-                Debug.Log("[AncientWell] Air rembulan anomali berhasil diambil ke dalam Teko.");
+                return false;
             }
-            else
+
+            if (inventory.HasMoonwater)
             {
                 if (GameHUD.Instance != null)
                 {
-                    GameHUD.Instance.ShowMessage(needCanMessage);
+                    GameHUD.Instance.ShowMessage("Teko masih terisi air rembulan.");
                 }
-                Debug.Log("[AncientWell] Membutuhkan Teko Penyiram (WateringCan) untuk mengambil air.");
+                return false;
             }
+
+            inventory.SetMoonwater(true);
+            if (GameHUD.Instance != null)
+            {
+                GameHUD.Instance.ShowMessage(fillSuccessMessage);
+            }
+            return true;
         }
     }
 }

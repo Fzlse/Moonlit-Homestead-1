@@ -32,12 +32,18 @@ namespace MoonlitHomestead
         [SerializeField] private Color mutatedColor = new Color(0.5f, 0.1f, 0.6f); // Ungu eerie
         [SerializeField] private Color resonatedColor = new Color(0.2f, 0.8f, 0.9f); // Cyan terang kosmik
 
+        private string plotKey;
+
         public PlotState CurrentState
         {
             get => currentState;
             set
             {
                 currentState = value;
+                if (plotKey != null && LoopBreakerManager.Instance != null)
+                {
+                    LoopBreakerManager.Instance.SavePlotState(plotKey, value);
+                }
                 UpdateVisuals();
             }
         }
@@ -60,6 +66,7 @@ namespace MoonlitHomestead
 
         private void Awake()
         {
+            plotKey = gameObject.scene.path + "/" + gameObject.name;
             if (spriteRenderer == null)
             {
                 Transform cropChild = transform.Find("Crop_Plant");
@@ -77,6 +84,7 @@ namespace MoonlitHomestead
 
         private void OnEnable()
         {
+            RestorePlotState();
             if (TimeLoopManager.Instance != null)
             {
                 TimeLoopManager.Instance.OnLoopReset -= HandleLoopReset;
@@ -86,6 +94,7 @@ namespace MoonlitHomestead
 
         private void Start()
         {
+            RestorePlotState();
             if (TimeLoopManager.Instance != null)
             {
                 TimeLoopManager.Instance.OnLoopReset -= HandleLoopReset;
@@ -108,8 +117,7 @@ namespace MoonlitHomestead
                 case PlotState.Untilled:
                     if (selectedItem == ItemType.Hoe)
                     {
-                        currentState = PlotState.Tilled;
-                        UpdateVisuals();
+                        CurrentState = PlotState.Tilled;
                         TriggerElianAnimation("TriggerHoe");
                         Debug.Log("[FarmPlot] Tanah berhasil dicangkul!");
                         if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Tanah berhasil dicangkul. Siap ditanami bibit anomali.");
@@ -123,11 +131,10 @@ namespace MoonlitHomestead
                 case PlotState.Tilled:
                     if (selectedItem == ItemType.Seed)
                     {
-                        currentState = PlotState.Planted;
-                        UpdateVisuals();
+                        CurrentState = PlotState.Planted;
                         TriggerElianAnimation("TriggerPlant");
                         Debug.Log("[FarmPlot] Anomaly Seed berhasil ditanam!");
-                        if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Anomaly Seed ditanam. Biarkan menyerap malam hingga reset loop.");
+                        if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Bibit ditanam. Setiap tengah malam, jam kembali ke senja. Tapi akar bibit ini terus tumbuh.");
                     }
                     else
                     {
@@ -136,25 +143,23 @@ namespace MoonlitHomestead
                     break;
 
                 case PlotState.Planted:
-                    if (selectedItem == ItemType.WateringCan)
-                    {
-                        TriggerElianAnimation("TriggerWater");
-                        if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Tanaman disiram. Akarnya bergetar halus menyerap radiasi bulan.");
-                    }
-                    else
-                    {
-                        if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Tanaman sedang berakar... Tunggu siklus loop berakhir.");
-                    }
+                    if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Bibit sedang berakar. Periksa lagi setelah tengah malam.");
                     break;
 
                 case PlotState.Mutated:
                     if (selectedItem == ItemType.WateringCan)
                     {
-                        // Siram tanaman mutasi agar mencapai resonansi kosmik
-                        currentState = PlotState.Resonated;
-                        UpdateVisuals();
+                        InventoryHotbar inventory = InventoryHotbar.Instance;
+                        if (inventory == null || !inventory.HasMoonwater)
+                        {
+                            if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Teko kosong. Isi dulu dengan air rembulan di sumur.");
+                            break;
+                        }
+
+                        CurrentState = PlotState.Resonated;
+                        inventory.SetMoonwater(false);
                         TriggerElianAnimation("TriggerWater");
-                        if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Bunga mutasi bermekaran memancarkan kristal! Siap dipanen.");
+                        if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Bunga membuka kelopaknya. Gunakan cangkul untuk memanen kristal.");
                     }
                     else
                     {
@@ -163,7 +168,7 @@ namespace MoonlitHomestead
                         {
                             RealityStabilitySystem.Instance.ModifyStability(-10f);
                         }
-                        if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Tanaman mutasi membisikkan anomali! Gunakan Penyiram untuk menstabilkannya.");
+                        if (GameHUD.Instance != null) GameHUD.Instance.ShowMessage("Urat daunnya ungu dan tanahnya kering. Coba periksa dengan teko.");
                     }
                     break;
 
@@ -171,8 +176,7 @@ namespace MoonlitHomestead
                     if (selectedItem == ItemType.Hoe || selectedItem == ItemType.None)
                     {
                         // Panen kristal
-                        currentState = PlotState.Untilled;
-                        UpdateVisuals();
+                        CurrentState = PlotState.Untilled;
                         TriggerElianAnimation("TriggerHarvest");
                         if (LoopBreakerManager.Instance != null)
                         {
@@ -236,11 +240,21 @@ namespace MoonlitHomestead
 
         private void HandleLoopReset(int loopIndex)
         {
-            // The World Remembers: Tanaman yang ditanam di loop lalu bermutasi jadi anomali
-            if (currentState == PlotState.Planted)
+            if (LoopBreakerManager.Instance != null)
             {
-                currentState = PlotState.Mutated;
+                RestorePlotState();
             }
+            else if (currentState == PlotState.Planted)
+            {
+                CurrentState = PlotState.Mutated;
+            }
+        }
+
+        private void RestorePlotState()
+        {
+            if (LoopBreakerManager.Instance == null) return;
+
+            currentState = LoopBreakerManager.Instance.ReadPlotState(plotKey, currentState);
             UpdateVisuals();
         }
 

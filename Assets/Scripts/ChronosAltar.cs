@@ -11,14 +11,12 @@ namespace MoonlitHomestead
         [SerializeField] private Sprite breakLoopIcon;
 
         private bool isPlayerNearby = false;
-        private Transform playerTransform;
 
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (IsPlayer(other))
             {
                 isPlayerNearby = true;
-                playerTransform = other.transform;
                 UpdatePrompt();
             }
         }
@@ -28,7 +26,6 @@ namespace MoonlitHomestead
             if (IsPlayer(other))
             {
                 isPlayerNearby = false;
-                playerTransform = null;
                 HidePrompt();
             }
         }
@@ -39,7 +36,7 @@ namespace MoonlitHomestead
 
             UpdatePrompt();
 
-            if (Input.GetKeyDown(KeyCode.E))
+            if (Input.GetKeyDown(KeyCode.E) && !ScenePortal.IsTransitioning)
             {
                 Interact();
             }
@@ -49,7 +46,8 @@ namespace MoonlitHomestead
         {
             if (InteractionPromptUI.Instance == null) return;
 
-            bool isBroken = LoopBreakerManager.Instance != null && LoopBreakerManager.Instance.IsLoopBroken;
+            LoopBreakerManager loopBreaker = LoopBreakerManager.Instance;
+            bool isBroken = loopBreaker != null && loopBreaker.IsLoopBroken;
             if (isBroken)
             {
                 Vector3 promptPos = transform.position + promptOffset;
@@ -57,15 +55,9 @@ namespace MoonlitHomestead
                 return;
             }
 
-            bool hasCrystal = LoopBreakerManager.Instance != null && LoopBreakerManager.Instance.HasCrystal;
-            float hour = TimeLoopManager.Instance != null ? TimeLoopManager.Instance.CurrentHour : 18f;
-            float minute = TimeLoopManager.Instance != null ? TimeLoopManager.Instance.CurrentMinute : 0f;
-
-            // Syarat pecahkan loop: kristal ada & waktu >= 23:55
-            bool isTimeReady = (hour == 23 && minute >= 55) || (hour >= 24) || (hour == 0 && minute <= 5);
-
-            string actionLabel = (hasCrystal && isTimeReady) ? "Pecahkan Loop" : "Periksa Altar";
-            Sprite actionIcon = (hasCrystal && isTimeReady) ? breakLoopIcon : inspectIcon;
+            bool canInstallCrystal = loopBreaker != null && loopBreaker.HasCrystal && loopBreaker.IsRitualTime;
+            string actionLabel = canInstallCrystal ? "Pasang Kristal" : "Periksa Altar";
+            Sprite actionIcon = canInstallCrystal ? breakLoopIcon : inspectIcon;
 
             Vector3 worldPos = transform.position + promptOffset;
             InteractionPromptUI.Instance.Show(worldPos, actionIcon, actionLabel, "E", this);
@@ -81,9 +73,10 @@ namespace MoonlitHomestead
 
         public void Interact()
         {
-            if (LoopBreakerManager.Instance == null) return;
+            LoopBreakerManager loopBreaker = LoopBreakerManager.Instance;
+            if (loopBreaker == null || (TimeLoopManager.Instance != null && TimeLoopManager.Instance.IsRewinding)) return;
 
-            if (LoopBreakerManager.Instance.IsLoopBroken)
+            if (loopBreaker.IsLoopBroken)
             {
                 if (GameHUD.Instance != null)
                 {
@@ -92,28 +85,12 @@ namespace MoonlitHomestead
                 return;
             }
 
-            float hour = TimeLoopManager.Instance != null ? TimeLoopManager.Instance.CurrentHour : 18f;
-            float minute = TimeLoopManager.Instance != null ? TimeLoopManager.Instance.CurrentMinute : 0f;
+            if (loopBreaker.TryBreakLoop() || GameHUD.Instance == null) return;
 
-            bool success = LoopBreakerManager.Instance.TryBreakLoop(hour, minute);
-
-            if (!success)
-            {
-                if (!LoopBreakerManager.Instance.HasCrystal)
-                {
-                    if (GameHUD.Instance != null)
-                    {
-                        GameHUD.Instance.ShowMessage("Altar Chronos bergetar dingin... Terdapat rongga kosong berbentuk kristal resonansi anomali.");
-                    }
-                }
-                else
-                {
-                    if (GameHUD.Instance != null)
-                    {
-                        GameHUD.Instance.ShowMessage($"Kristal bergetar pelan di tanganmu ({hour:00}:{minute:00}). Altar hanya merespons tepat di ambang tengah malam (23:55+)!");
-                    }
-                }
-            }
+            string message = loopBreaker.HasCrystal
+                ? $"Kristal pas di rongganya. Jarum altar mulai bergerak pukul {LoopBreakerManager.RitualStartTime}."
+                : "Altar Chronos bergetar dingin. Ada rongga kosong berbentuk kristal.";
+            GameHUD.Instance.ShowMessage(message);
         }
 
         private bool IsPlayer(Collider2D col)
